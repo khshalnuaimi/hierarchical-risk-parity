@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Hierarchical Risk Parity (HRP) from scratch"
+abstract: >-
+  A clean-room Python implementation of Marcos Lopez de Prado's Hierarchical
+  Risk Parity portfolio-construction algorithm, with inverse-variance and
+  equal-weight baselines and performance metrics.
+type: software
+authors:
+  - family-names: Alnuaimi
+    given-names: Khaled
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/khshalnuaimi/hierarchical-risk-parity"
+keywords:
+  - hierarchical risk parity
+  - portfolio optimization
+  - quantitative finance
+references:
+  - type: article
+    title: "Building Diversified Portfolios that Outperform Out of Sample"
+    authors:
+      - family-names: "Lopez de Prado"
+        given-names: Marcos
+    journal: "The Journal of Portfolio Management"
+    volume: 42
+    issue: 4
+    year: 2016
+    start: 59
+    end: 69
+    doi: "10.3905/jpm.2016.42.4.059"
