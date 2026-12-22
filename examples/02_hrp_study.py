@@ -6,7 +6,8 @@ public yfinance data since 2010, it walks through:
   Task 1  Condition number of the sector covariance matrix.
   Task 2  HRP on daily returns: dendrogram, weights, annualized Sharpe.
   Task 3  HRP on monthly returns: allocation and Sharpe vs daily.
-  Task 4  Rolling 2-year HRP stability (1-year overlap) since 2020.
+  Task 4  Rolling 2-year HRP stability (1-year step), first full
+          calendar-year start after 2020-01-01.
   Task 5  Single- vs average-linkage comparison.
 
 Run with::
@@ -116,7 +117,7 @@ def task3_monthly(
 
 
 def task4_rolling(prices: pd.DataFrame, sector: str) -> None:
-    print("\n[Task 4] Rolling 2-year HRP stability (1-year step) since 2020")
+    print("\n[Task 4] Rolling 2-year HRP stability (1-year step)")
     px = prices.loc["2020-01-01":]
     if px.empty:
         print("  no data since 2020-01-01; skipping")

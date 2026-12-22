@@ -190,7 +190,8 @@ def to_returns(prices: pd.DataFrame, frequency: str = "daily") -> pd.DataFrame:
 
     Notes
     -----
-    Missing-data policy: returns are computed with ``pct_change`` and any row
+    Missing-data policy: returns are computed with ``pct_change`` without
+    filling gaps (``fill_method=None``, the same on every pandas) and any row
     containing a NaN (the first period, plus any gap introduced by
     resampling) is dropped, so the returned panel is fully observed.
 
@@ -207,4 +208,4 @@ def to_returns(prices: pd.DataFrame, frequency: str = "daily") -> pd.DataFrame:
         )
     rule = resample_rule[frequency]
     px = prices if rule is None else prices.resample(rule).last()
-    return px.pct_change().dropna(how="any")
+    return px.pct_change(fill_method=None).dropna(how="any")

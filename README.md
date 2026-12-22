@@ -64,12 +64,12 @@ print(f"Annualized Sharpe: {sharpe_ratio(portfolio):.2f}")
 
 ## The study
 
-`examples/02_hrp_study.py` reproduces the analysis this package grew out of, on a configurable S&P 500 sector (default: Information Technology) using public data pulled via `yfinance` since 2010. Run it with `uv run python examples/02_hrp_study.py --sector "Information Technology"`. It works through five tasks:
+`examples/02_hrp_study.py` reproduces the analysis this package grew out of, on a configurable S&P 500 sector (default: Information Technology) using public data requested from `yfinance` from 2010-01-01 (the usable panel can start later; see Results). Run it with `uv run python examples/02_hrp_study.py --sector "Information Technology"`. It works through five tasks:
 
 1. **Condition number** of the sector covariance matrix on daily returns — a direct measure of how ill-conditioned the matrix is, and therefore how much Markowitz would struggle.
 2. **HRP on daily returns** — the clustering dendrogram, the resulting weights, and the annualized Sharpe ratio.
 3. **HRP on monthly returns** — the same construction at a lower frequency, compared against the daily allocation and Sharpe.
-4. **Rolling stability** — HRP rebuilt on overlapping 2-year windows (1-year step) since 2020, tracking how the Sharpe ratio moves through different market regimes for both daily and monthly data.
+4. **Rolling stability** — HRP rebuilt on overlapping 2-year windows (1-year step) starting in January of each year from 2021, tracking how the Sharpe ratio moves through different market regimes for both daily and monthly data.
 5. **Linkage comparison** — single versus average linkage, showing how the choice of linkage method shifts the allocation.
 
 The `--sector` argument accepts any of the sectors defined in `hrp.data.SECTORS`. Prices are pulled once via `yfinance` and cached as Parquet under a local `data/` directory (or a per-user cache dir if the install is read-only), keyed by a stable SHA-1 digest of the ticker set and date range, so repeated runs do not re-hit the network. The missing-data policy is conservative: any all-NaN column (a ticker with no data over the window) is dropped, then any row with a remaining NaN is dropped, leaving a fully observed panel; returns then drop the first (NaN) period.
@@ -77,10 +77,17 @@ The `--sector` argument accepts any of the sectors defined in `hrp.data.SECTORS`
 ## Results
 
 The figures and numbers below come from an actual run of the example scripts on
-the Information Technology sector (15 tickers, daily data from 2010-01-01,
-3,515 trading days), pulled live via `yfinance`. Markets move, so re-running
+the Information Technology sector (15 tickers, 3,515 trading days), pulled live
+via `yfinance` in June 2026. Data were requested from 2010-01-01, but only days
+with a price for every ticker are kept, so the panel cannot start before the last
+of the 15 was listed (NOW, June 2012). Markets move, so re-running
 later will shift the exact values; the structure of the findings is what
 matters. Regenerate everything with `uv run python examples/02_hrp_study.py`.
+
+**All Sharpe ratios below are in-sample.** In each task, and in each rolling
+window, the weights are estimated and evaluated on the same returns, with no
+transaction costs and a zero risk-free rate. They describe the fitted portfolios;
+they are not evidence of out-of-sample performance.
 
 **Task 1 — Condition number.** The IT-sector daily covariance matrix has a
 condition number of about **38.8**. That is well-conditioned, so on this
@@ -91,7 +98,7 @@ ill-conditioned universes, not a 15-asset single sector.
 **Task 2 — HRP on daily returns.** The single-linkage allocation is led by the
 mature, lower-volatility names (ACN 12.4%, IBM 11.9%, CSCO 11.6%, ORCL 10.5%)
 and tapers down to the high-volatility growth names (NVDA 3.0%, AMD 2.4%). The
-annualized Sharpe ratio is **0.99**. The dendrogram (from the same 2010-onwards
+annualized Sharpe ratio is **0.99**. The dendrogram (from the same
 run) and a standalone weight bar chart (from `examples/01_quickstart.py`, which
 uses the same IT universe and single linkage but starts in 2015, so its bars are
 in the same spirit but not numerically identical to the figures above):
@@ -109,9 +116,10 @@ the broad picture is stable across frequencies but not identical:
 ![HRP weights: daily vs monthly (IT sector)](docs/assets/weights_daily_vs_monthly_information_technology.png)
 
 **Task 4 — Rolling stability.** HRP rebuilt on overlapping 2-year windows
-(1-year step) since 2020 shows the Sharpe ratio tracking the market regime
+(1-year step), starting in 2021, shows the Sharpe ratio tracking the market regime
 rather than the method breaking down — it dips through the 2021–2022 windows,
-peaks in the 2023 window, then eases off:
+peaks in the 2023 window, then eases off. The 2025 window is partial (the data
+end in June 2026):
 
 | window start | Sharpe (daily) | Sharpe (monthly) |
 |:---:|:---:|:---:|
