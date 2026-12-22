@@ -2,6 +2,7 @@
 
 A from-scratch Python implementation of Hierarchical Risk Parity (HRP), the portfolio-construction method of López de Prado (2016).
 
+[![Tests](https://github.com/khshalnuaimi/hierarchical-risk-parity/actions/workflows/tests.yml/badge.svg)](https://github.com/khshalnuaimi/hierarchical-risk-parity/actions/workflows/tests.yml)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue.svg)
 ![Build from source](https://img.shields.io/badge/build-from%20source-informational.svg)
