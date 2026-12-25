@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
-from scipy.cluster.hierarchy import linkage
+from scipy.cluster.hierarchy import leaves_list, linkage
 from scipy.spatial.distance import squareform
 
 __all__ = ["tree_linkage", "get_quasi_diag", "quasi_diag_order"]
@@ -54,10 +54,10 @@ def tree_linkage(dist: pd.DataFrame, method: str = "single") -> np.ndarray:
 def get_quasi_diag(link: np.ndarray) -> list[int]:
     """Return the leaf order induced by a linkage tree (quasi-diagonalization).
 
-    Walks the SciPy linkage matrix from the root and recursively replaces each
-    cluster id with its two children until only original leaves remain. The
-    resulting order places correlated assets adjacent to one another, so the
-    reordered covariance matrix is quasi-diagonal.
+    Reads the leaves of the tree from left to right with SciPy's
+    :func:`~scipy.cluster.hierarchy.leaves_list`. That order places correlated
+    assets next to one another, so the reordered covariance matrix is
+    quasi-diagonal.
 
     Parameters
     ----------
@@ -70,24 +70,7 @@ def get_quasi_diag(link: np.ndarray) -> list[int]:
     list of int
         A permutation of ``range(n)`` giving the leaf order.
     """
-    link = link.astype(int)
-    n_items = int(link[-1, 3])  # number of original leaves
-    # Start from the two children of the root cluster.
-    sort_ix = pd.Series([int(link[-1, 0]), int(link[-1, 1])])
-
-    while sort_ix.max() >= n_items:
-        # Re-index so we can insert expanded children in place.
-        sort_ix.index = range(0, sort_ix.shape[0] * 2, 2)
-        clusters = sort_ix[sort_ix >= n_items]  # find non-leaf cluster ids
-        i = clusters.index
-        j = clusters.to_numpy() - n_items
-        sort_ix[i] = link[j, 0]  # replace with left child
-        df_right = pd.Series(link[j, 1], index=i + 1)  # right child
-        sort_ix = pd.concat([sort_ix, df_right])
-        sort_ix = sort_ix.sort_index()
-        sort_ix.index = range(sort_ix.shape[0])
-
-    return sort_ix.tolist()
+    return [int(leaf) for leaf in leaves_list(link)]
 
 
 def quasi_diag_order(dist: pd.DataFrame, method: str = "single") -> list[str]:

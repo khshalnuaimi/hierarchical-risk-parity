@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "Hierarchical Risk Parity (HRP) from scratch"
 abstract: >-
-  A clean-room Python implementation of Marcos Lopez de Prado's Hierarchical
+  A Python implementation of Marcos Lopez de Prado's Hierarchical
   Risk Parity portfolio-construction algorithm, with inverse-variance and
   equal-weight baselines and performance metrics.
 type: software

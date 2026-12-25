@@ -27,7 +27,7 @@ HRP runs in three stages.
 
    so that perfectly correlated assets are distance 0 apart and perfectly anti-correlated assets are distance 1 apart. A second-order distance — the Euclidean distance between the columns of `d` — is then fed to hierarchical (single-linkage by default) clustering to produce a linkage tree.
 
-2. **Quasi-diagonalization.** Reorder the rows and columns of the covariance matrix following the linkage tree, so that similar assets sit next to each other and the largest values line up along the diagonal. This makes the matrix block-diagonal in structure without any inversion.
+2. **Quasi-diagonalization.** Reorder the rows and columns of the covariance matrix following the linkage tree, so that similar assets sit next to each other and the largest values line up along the diagonal. This makes the matrix block-diagonal in structure without any inversion. SciPy's `leaves_list` reads the leaf order from the tree.
 
 3. **Recursive bisection.** Walk top-down through the sorted asset list, splitting it in two at each step. Each side is treated as a cluster whose variance comes from an inverse-variance sub-portfolio; the split factor is set so the lower-variance side receives more capital. Because every step is a convex combination of non-negative weights, the final weights are all non-negative and sum to one.
 
@@ -154,4 +154,4 @@ MIT — see [`LICENSE`](LICENSE).
 
 ---
 
-A from-scratch implementation of Hierarchical Risk Parity, built out of work I first did for my MSc Financial Machine Learning course (Khalifa University, 2023). Algorithm: López de Prado (2016). This is my own clean-room implementation of a public, standard method — no claim of inventing HRP, and not a course submission.
+A from-scratch implementation of Hierarchical Risk Parity, built out of work I first did for my MSc Financial Machine Learning course (Khalifa University, 2023). Algorithm: López de Prado (2016). SciPy supplies the hierarchical clustering and the leaf order. The other steps are implemented here. HRP is a public, standard method — no claim of inventing it, and not a course submission.

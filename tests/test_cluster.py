@@ -33,6 +33,12 @@ def test_quasi_diag_is_permutation():
     assert sorted(order) == list(range(corr.shape[0]))
 
 
+def test_quasi_diag_reads_leaves_left_to_right():
+    # Merges: (1, 3) -> 4, (0, 4) -> 5, (2, 5) -> root.
+    link = np.array([[1, 3, 0.1, 2], [0, 4, 0.2, 3], [2, 5, 0.3, 4]], dtype=float)
+    assert get_quasi_diag(link) == [2, 0, 1, 3]
+
+
 def test_quasi_diag_order_returns_labels():
     corr = _block_corr()
     second = euclidean_distance(correlation_distance(corr))
