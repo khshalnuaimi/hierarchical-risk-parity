@@ -7,6 +7,9 @@ sub-portfolio, and the split factor is set so that the lower-variance side
 receives the larger allocation. Because every operation is a convex
 combination of non-negative weights, the final weights are non-negative and
 sum to one without any matrix inversion or optimization.
+
+The inverse-variance, cluster-variance and recursive-bisection steps closely
+follow the Python listing published with Lopez de Prado (2016).
 """
 
 from __future__ import annotations
@@ -180,9 +183,8 @@ def hrp_weights(
     weights = pd.Series(1.0, index=sorted_items)
     clusters = [sorted_items]
     while clusters:
-        # Split every multi-asset cluster into two contiguous halves; the
-        # halves of one parent are kept adjacent so they form a (left, right)
-        # pair below. Singletons are not split and carry their final weight.
+        # Split every multi-asset cluster into two contiguous halves.
+        # Singletons are not split and carry their final weight.
         next_level: list[list[str]] = []
         for cluster in clusters:
             if len(cluster) <= 1:

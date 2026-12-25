@@ -1,8 +1,9 @@
 """Tree clustering and quasi-diagonalization for HRP.
 
-This module wraps SciPy's hierarchical clustering and implements the
-quasi-diagonalization step that reorders assets so that similar ones sit
-next to each other, placing the largest covariances along the diagonal.
+This module wraps SciPy's hierarchical clustering and leaf ordering. The leaf
+order is the quasi-diagonalization step: it reorders assets so that similar
+ones sit next to each other, placing the largest covariances along the
+diagonal.
 """
 
 from __future__ import annotations

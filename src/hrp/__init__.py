@@ -1,6 +1,6 @@
-"""Hierarchical Risk Parity (HRP) from scratch.
+"""Hierarchical Risk Parity (HRP).
 
-A clean, from-scratch implementation of Marcos Lopez de Prado's Hierarchical
+A Python implementation of Marcos Lopez de Prado's Hierarchical
 Risk Parity portfolio construction (2016), plus the standard inverse-variance
 and equal-weight baselines and a few performance helpers. The core depends
 only on numpy, pandas, and scipy; the examples add matplotlib and yfinance.

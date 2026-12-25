@@ -104,7 +104,9 @@ def fetch_prices(
 
     On the first call the prices are pulled from Yahoo Finance and written to
     a Parquet cache keyed by the ticker set and date range. Subsequent calls
-    read the cache and avoid the network.
+    read the cache and avoid the network. A cached panel is not updated, even
+    with ``end=None``: delete the cached file or pass ``use_cache=False`` to
+    download current data.
 
     Parameters
     ----------

@@ -1,6 +1,6 @@
 # Hierarchical Risk Parity
 
-A from-scratch Python implementation of Hierarchical Risk Parity (HRP), the portfolio-construction method of López de Prado (2016).
+A Python implementation of Hierarchical Risk Parity (HRP), the portfolio-construction method of López de Prado (2016).
 
 [![Tests](https://github.com/khshalnuaimi/hierarchical-risk-parity/actions/workflows/tests.yml/badge.svg)](https://github.com/khshalnuaimi/hierarchical-risk-parity/actions/workflows/tests.yml)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
@@ -9,11 +9,11 @@ A from-scratch Python implementation of Hierarchical Risk Parity (HRP), the port
 
 ## Overview
 
-Mean-variance optimization has a well-known weakness: it inverts the covariance matrix. When assets are correlated, that matrix is close to singular, its condition number explodes, and tiny errors in the estimated returns or covariances turn into large, unstable swings in the optimal weights. The "optimal" portfolio ends up concentrated and fragile, and it routinely underperforms a naive 1/N split out of sample.
+Mean-variance optimization has a well-known weakness: it inverts the covariance matrix. When assets are correlated, that matrix is close to singular, its condition number explodes, and tiny errors in the estimated returns or covariances turn into large, unstable swings in the optimal weights. The "optimal" portfolio ends up concentrated and fragile, and it can underperform a naive 1/N split out of sample.
 
-HRP avoids the inversion entirely. Instead of treating all assets as competing in one flat optimization, it uses the correlation matrix to build a tree of relationships, groups similar assets into clusters, and allocates capital down that tree. Risk is split between clusters at each level, then within each cluster, so highly correlated assets share a budget rather than fighting each other for it. The result is a diversified, fully invested, long-only portfolio that is markedly more robust to estimation error.
+HRP avoids the inversion entirely. Instead of treating all assets as competing in one flat optimization, it uses the correlation matrix to build a tree of relationships, groups similar assets into clusters, and allocates capital down that tree. Risk is split between clusters at each level, then within each cluster, so highly correlated assets share a budget rather than fighting each other for it. The result is a diversified, fully invested, long-only portfolio. López de Prado (2016) reports that it is more robust to estimation error.
 
-This repository implements the three stages of the algorithm directly from the paper's definition, with the inverse-variance and equal-weight portfolios as baselines and a small set of performance metrics for comparison. The core HRP code is deliberately dependency-light — NumPy, pandas, and SciPy do all the work. The bundled examples add matplotlib (for the figures), yfinance (to pull prices), and pyarrow (for the Parquet price cache); these are convenience dependencies for the demos, not requirements of the algorithm itself.
+This repository implements the three stages of the algorithm following the paper, with the inverse-variance and equal-weight portfolios as baselines and a small set of performance metrics for comparison. The core HRP code is deliberately dependency-light — NumPy, pandas, and SciPy do all the work. The bundled examples add matplotlib (for the figures), yfinance (to pull prices), and pyarrow (for the Parquet price cache); these are convenience dependencies for the demos, not requirements of the algorithm itself.
 
 ## The algorithm
 
@@ -73,7 +73,7 @@ print(f"Annualized Sharpe: {sharpe_ratio(portfolio):.2f}")
 4. **Rolling stability** — HRP rebuilt on overlapping 2-year windows (1-year step) starting in January of each year from 2021, tracking how the Sharpe ratio moves through different market regimes for both daily and monthly data.
 5. **Linkage comparison** — single versus average linkage, showing how the choice of linkage method shifts the allocation.
 
-The `--sector` argument accepts any of the sectors defined in `hrp.data.SECTORS`. Prices are pulled once via `yfinance` and cached as Parquet under a local `data/` directory (or a per-user cache dir if the install is read-only), keyed by a stable SHA-1 digest of the ticker set and date range, so repeated runs do not re-hit the network. The missing-data policy is conservative: any all-NaN column (a ticker with no data over the window) is dropped, then any row with a remaining NaN is dropped, leaving a fully observed panel; returns then drop the first (NaN) period.
+The `--sector` argument accepts any of the sectors defined in `hrp.data.SECTORS`. Prices are pulled once via `yfinance` and cached as Parquet under a local `data/` directory (or a per-user cache dir if the install is read-only), keyed by a stable SHA-1 digest of the ticker set and date range, so repeated runs do not re-hit the network. A cached panel is not updated automatically. Delete `data/` or pass `use_cache=False` to refresh it. The missing-data policy is conservative: any all-NaN column (a ticker with no data over the window) is dropped, then any row with a remaining NaN is dropped, leaving a fully observed panel; returns then drop the first (NaN) period.
 
 ## Results
 
@@ -91,10 +91,10 @@ transaction costs and a zero risk-free rate. They describe the fitted portfolios
 they are not evidence of out-of-sample performance.
 
 **Task 1 — Condition number.** The IT-sector daily covariance matrix has a
-condition number of about **38.8**. That is well-conditioned, so on this
-particular universe Markowitz inversion would actually be stable — HRP's
-estimation-error advantage is most pronounced on larger, more correlated, more
-ill-conditioned universes, not a 15-asset single sector.
+condition number of about **38.8**. That is well-conditioned, so Markowitz
+inversion would be stable for this particular universe. Any advantage HRP might
+have in handling estimation error would be expected in larger, more correlated,
+more ill-conditioned universes, not in a single sector with 15 assets.
 
 **Task 2 — HRP on daily returns.** The single-linkage allocation is led by the
 mature, lower-volatility names (ACN 12.4%, IBM 11.9%, CSCO 11.6%, ORCL 10.5%)
@@ -150,8 +150,8 @@ If you use this code, please cite it via the metadata in [`CITATION.cff`](CITATI
 
 ## License
 
-MIT — see [`LICENSE`](LICENSE).
+MIT — see [`LICENSE`](LICENSE). Prices come from Yahoo Finance through yfinance and are not included in this repository. The MIT License covers only the code. Use of the data is subject to Yahoo's terms. yfinance is not affiliated with Yahoo.
 
 ---
 
-A from-scratch implementation of Hierarchical Risk Parity, built out of work I first did for my MSc Financial Machine Learning course (Khalifa University, 2023). Algorithm: López de Prado (2016). SciPy supplies the hierarchical clustering and the leaf order. The other steps are implemented here. HRP is a public, standard method — no claim of inventing it, and not a course submission.
+A Python implementation of Hierarchical Risk Parity, based on work I first did for my MSc Financial Machine Learning course (Khalifa University, 2023). Algorithm: López de Prado (2016). SciPy supplies the hierarchical clustering and the leaf order. The inverse-variance, cluster-variance and recursive-bisection steps closely follow the Python listing published with López de Prado (2016).

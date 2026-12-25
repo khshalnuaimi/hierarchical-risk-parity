@@ -1,7 +1,7 @@
 [project]
 name = "hrp-portfolio"
 version = "0.1.0"
-description = "Hierarchical Risk Parity (Lopez de Prado, 2016) implemented from scratch."
+description = "A Python implementation of Hierarchical Risk Parity (Lopez de Prado, 2016)."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
